@@ -1,0 +1,133 @@
+
+
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    email VARCHAR(150),
+    phone VARCHAR(20),
+    city VARCHAR(100),
+    country VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO customers
+(customer_id, first_name, last_name, email, phone, city, country)
+VALUES
+(101, 'Rahul', 'Sharma', 'rahul@gmail.com', '9876543210', 'Hyderabad', 'India'),
+(102, 'Amit', 'Kumar', 'amit@gmail.com', '9876543211', 'Bangalore', 'India'),
+(103, 'Priya', 'Reddy', 'priya@gmail.com', '9876543212', 'Chennai', 'India'),
+(104, 'Sneha', 'Rao', 'sneha@gmail.com', '9876543213', 'Mumbai', 'India'),
+(105, 'Kiran', 'Kumar', 'kiran@gmail.com', '9876543214', 'Hyderabad', 'India');
+
+
+
+
+CREATE TABLE products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(150),
+    category VARCHAR(100),
+    price DECIMAL(10,2),
+    stock_quantity INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+);
+
+
+INSERT INTO products
+(product_id, product_name, category, price, stock_quantity)
+VALUES
+(201, 'Laptop', 'Electronics', 55000, 20),
+(202, 'Mobile', 'Electronics', 25000, 50),
+(203, 'T-Shirt', 'Clothing', 800, 100),
+(204, 'Shoes', 'Footwear', 2000, 40),
+(205, 'Watch', 'Accessories', 5000, 30);
+
+
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    order_date TIMESTAMP,
+    order_status VARCHAR(50),
+    total_amount DECIMAL(12,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_orders_customers
+    FOREIGN KEY (customer_id)
+    REFERENCES customers(customer_id)
+);
+
+
+INSERT INTO orders
+(order_id, customer_id, order_date, order_status, total_amount)
+VALUES
+(1001, 101, '2026-12-20 10:00:00', 'Delivered', 55000),
+(1002, 102, '2026-12-21 11:00:00', 'Shipped', 25000),
+(1003, 103, '2026-12-22 12:00:00', 'Pending', 2800),
+(1004, 104, '2026-12-23 13:00:00', 'Delivered', 5000),
+(1005, 101, '2026-12-24 14:00:00', 'Processing', 800);
+
+
+
+CREATE TABLE order_items (
+    order_item_id INT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    unit_price DECIMAL(10,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_orderitems_orders
+    FOREIGN KEY (order_id)
+    REFERENCES orders(order_id),
+
+    CONSTRAINT fk_orderitems_products
+    FOREIGN KEY (product_id)
+    REFERENCES products(product_id)
+);
+
+
+INSERT INTO order_items
+(order_item_id, order_id, product_id, quantity, unit_price)
+VALUES
+(1, 1001, 201, 1, 55000),
+(2, 1002, 202, 1, 25000),
+(3, 1003, 204, 1, 2000),
+(4, 1003, 203, 1, 800),
+(5, 1004, 205, 1, 5000),
+(6, 1005, 203, 1, 800);
+
+
+
+
+CREATE TABLE payments (
+    payment_id INT PRIMARY KEY,
+    order_id INT,
+    payment_method VARCHAR(50),
+    payment_status VARCHAR(50),
+    amount DECIMAL(12,2),
+    payment_date TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_payments_orders
+    FOREIGN KEY (order_id)
+    REFERENCES orders(order_id)
+);
+
+INSERT INTO payments
+(payment_id, order_id, payment_method, payment_status, amount, payment_date)
+VALUES
+(501, 1001, 'Credit Card', 'Success', 55000, '2026-12-20 10:05:00'),
+(502, 1002, 'UPI', 'Success', 25000, '2026-12-21 11:05:00'),
+(503, 1003, 'Cash', 'Pending', 2800, '2026-12-22 12:05:00'),
+(504, 1004, 'Debit Card', 'Success', 5000, '2026-12-23 13:05:00'),
+(505, 1005, 'UPI', 'Success', 800, '2026-12-24 14:05:00');
